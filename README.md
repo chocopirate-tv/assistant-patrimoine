@@ -1,5 +1,7 @@
 
-# Assistant Patrimoine — version bêta 0.2.0
+# Assistant Patrimoine — version bêta 0.2.2
+
+Adresse publique : <https://assistant-patrimoine.streamlit.app>
 
 Outil de recherche documentaire pour les associations de patrimoine et
 d'histoire locale. Il interroge des sources gratuites, affiche les
@@ -126,9 +128,9 @@ Streamlit Cloud détecte le changement et redéploie automatiquement.
 
 - Ouvre **Manage app** > **Logs** dans Streamlit Cloud.
 - Vérifie que `requirements.txt` et `packages.txt` sont bien présents.
-- `packages.txt` contient `curl`, nécessaire pour Gallica sur le serveur.
-- Si Gallica répond « protection anti-robot », réessaie plus tard :
-  c'est une limite temporaire de la BnF.
+- Gallica est interrogé par l'API officielle de la BnF
+  (`openapi.bnf.fr`), limitée à 10 recherches par minute.
+- Si Gallica répond « réessaie dans une minute », ce quota est atteint.
 - Si Wikipédia ou OpenAlex répond « 429 », réessaie dans quelques minutes :
   les quotas gratuits sont partagés.
 
@@ -161,7 +163,10 @@ Note les blocages, les messages d'erreur et le temps de réponse.
 - **Sources gratuites** : disponibilité variable, quotas et protections
   anti-robot.
 - **Gallica** : les documents sont signalés, mais leur texte intégral
-  n'est pas lu par l'outil.
+  n'est pas lu par l'outil. Quota BnF : 10 recherches par minute.
+- **Mise en veille** : sur Streamlit Community Cloud, l'application
+  s'endort après 12 heures sans visite. Le premier visiteur clique sur
+  « Yes, get this app back up! » et attend environ une minute.
 - **HAL et OpenAlex** : seules les notices et les résumés sont exploités.
 - **Synthèse** : réalisée par un assistant externe (ChatGPT ou Claude),
   puis relue par un humain.
