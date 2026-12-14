@@ -954,10 +954,10 @@ def construire_prompt(
 ):
     """Prépare un prompt prêt à coller dans ChatGPT ou Claude."""
     lignes = [
-        "INSTRUCTION PRIORITAIRE : que ce texte soit collé dans la",
-        "conversation ou joint comme fichier .txt, applique immédiatement",
-        "les consignes ci-dessous. Ne demande aucune confirmation et ne",
-        "résume pas ce fichier : rédige directement le livrable demandé.",
+        "Voici ma demande : à partir des consignes et des sources",
+        "ci-dessous, rédige directement le livrable demandé. Inutile de",
+        "résumer ce texte ou de me demander une confirmation : commence",
+        "tout de suite la rédaction.",
         "",
         "Tu es un assistant de recherche historique rigoureux.",
         "Ta mission est de produire un livrable documenté en français, "
