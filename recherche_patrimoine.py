@@ -1,7 +1,5 @@
 import html
 import re
-import shutil
-import subprocess
 import time
 import unicodedata
 import urllib.parse
@@ -12,13 +10,17 @@ from pathlib import Path
 import requests
 
 WIKIPEDIA_URL = "https://fr.wikipedia.org/w/api.php"
-GALLICA_URL = "https://gallica.bnf.fr/SRU"
+# Nouveau point d'accès officiel de la BnF (quota : 10 recherches/minute).
+GALLICA_URL = "https://openapi.bnf.fr/recherche/sru/gallica/1.0.0/sru"
 HAL_URL = "https://api.archives-ouvertes.fr/search/"
 OPENALEX_URL = "https://api.openalex.org/works"
 
 # Wikipédia demande un User-Agent identifiable pour accepter les requêtes.
 HEADERS = {
-    "User-Agent": "AssistantPatrimoine/0.1 (projet educatif; contact@example.com)"
+    "User-Agent": (
+        "AssistantPatrimoine/0.2.2 (CADAVREX CORPORATION; "
+        "dehorssebastien@outlook.fr)"
+    )
 }
 
 # Namespaces utilisés par la réponse XML de Gallica.
@@ -279,7 +281,7 @@ def afficher_wikipedia(sujet):
 # ---------------------------------------------------------------------------
 
 def chercher_gallica(sujet, nombre=5):
-    """Cherche des documents numérisés sur Gallica."""
+    """Cherche des documents numérisés sur Gallica (API officielle de la BnF)."""
     sujet_propre = sujet.replace('"', " ").strip()
     requete = (
         f'(dc.title all "{sujet_propre}") '
@@ -291,101 +293,67 @@ def chercher_gallica(sujet, nombre=5):
         "query": requete,
         "maximumRecords": str(nombre),
     }
-    url = GALLICA_URL + "?" + urllib.parse.urlencode(params)
-
-    # Gallica bloque parfois les requêtes Python "classiques".
-    # On utilise curl : curl.exe sous Windows, curl sous Linux/macOS.
-    curl = shutil.which("curl.exe") or shutil.which("curl")
-    if curl:
-        commande = [
-            curl,
-            "-sS",
-            "-L",
-            "-A",
-            (
-                "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
-                "AppleWebKit/537.36 (KHTML, like Gecko) "
-                "Chrome/120.0 Safari/537.36"
-            ),
-            "-H",
-            "Accept: application/xml,text/xml,*/*;q=0.9",
-            url,
-        ]
-        try:
-            resultat = subprocess.run(
-                commande,
-                capture_output=True,
-                text=True,
-                encoding="utf-8",
-                timeout=30,
-            )
-        except (OSError, subprocess.SubprocessError) as erreur:
-            raise RuntimeError(
-                "Impossible de lancer curl pour contacter Gallica."
-            ) from erreur
-
-        if resultat.returncode != 0:
-            raise RuntimeError("Impossible de contacter Gallica pour le moment.")
-        contenu = resultat.stdout
-    else:
-        # Repli si curl n'est pas installé sur le serveur.
-        reponse = requests.get(
-            url,
-            headers={
-                "User-Agent": (
-                    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
-                    "AppleWebKit/537.36 (KHTML, like Gecko) "
-                    "Chrome/120.0 Safari/537.36"
-                ),
-                "Accept": "application/xml,text/xml,*/*;q=0.9",
-            },
-            timeout=30,
-        )
-        if reponse.status_code == 403:
-            raise RuntimeError(
-                "Gallica refuse temporairement les requêtes automatiques. "
-                "Réessaie plus tard."
-            )
-        reponse.raise_for_status()
-        contenu = reponse.text
 
     try:
-        racine = ET.fromstring(contenu)
+        reponse = requests.get(
+            GALLICA_URL,
+            params=params,
+            headers={**HEADERS, "Accept": "application/xml,text/xml"},
+            timeout=30,
+        )
+    except requests.RequestException as erreur:
+        raise RuntimeError(
+            "Impossible de contacter Gallica pour le moment."
+        ) from erreur
+
+    if reponse.status_code == 429:
+        raise RuntimeError(
+            "Gallica limite le nombre de recherches (10 par minute). "
+            "Réessaie dans une minute."
+        )
+    if reponse.status_code == 403:
+        raise RuntimeError(
+            "Gallica refuse temporairement les requêtes automatiques. "
+            "Réessaie plus tard."
+        )
+    if reponse.status_code >= 400:
+        raise RuntimeError(
+            f"Gallica a répondu par une erreur ({reponse.status_code}). "
+            "Réessaie plus tard."
+        )
+
+    try:
+        racine = ET.fromstring(reponse.content)
     except ET.ParseError as erreur:
         raise RuntimeError(
-            "Gallica a renvoyé une réponse illisible (protection "
-            "anti-robot). Réessaie plus tard."
+            "Gallica a renvoyé une réponse illisible. Réessaie plus tard."
         ) from erreur
-    resultats = []
 
-    for record in racine.findall(".//srw:record", GALLICA_NS):
-        dc = record.find(".//oai_dc:dc", GALLICA_NS)
+    resultats = []
+    # {*} accepte n'importe quel espace de noms XML : plus robuste si la BnF
+    # modifie légèrement le format de sa réponse.
+    for record in racine.findall(".//{*}record"):
+        dc = record.find(".//{*}dc")
         if dc is None:
             continue
 
-        titre = dc.findtext("dc:title", default="", namespaces=GALLICA_NS)
-        createur = dc.findtext("dc:creator", default="", namespaces=GALLICA_NS)
-        date = dc.findtext("dc:date", default="", namespaces=GALLICA_NS)
-        description = dc.findtext(
-            "dc:description", default="", namespaces=GALLICA_NS
-        )
+        def champ(nom):
+            return (dc.findtext(f"{{*}}{nom}") or "").strip()
 
         lien = ""
-        for identifiant in dc.findall("dc:identifier", GALLICA_NS):
+        for identifiant in dc.findall("{*}identifier"):
             if identifiant.text and "gallica.bnf.fr/ark:/" in identifiant.text:
-                lien = identifiant.text
+                lien = identifiant.text.strip()
                 break
 
-        types = [
-            t.text for t in dc.findall("dc:type", GALLICA_NS) if t.text
-        ]
+        types = [t.text for t in dc.findall("{*}type") if t.text]
 
         resultats.append(
             {
-                "titre": titre,
-                "createur": createur,
-                "date": date,
-                "description": description,
+                "titre": champ("title"),
+                "createur": champ("creator"),
+                "date": champ("date"),
+                "description": champ("description"),
                 "lien": lien,
                 "types": types,
             }
