@@ -24,7 +24,7 @@ st.set_page_config(
 )
 
 VERSION = "0.2.0-bêta"
-CONTACT_EMAIL = ""  # Renseigne ton adresse pour activer le bouton de signalement.
+CONTACT_EMAIL = "dehorssebastien@outlook.fr"  # Adresse de signalement (bêta).
 
 
 @st.cache_data(ttl=3600, show_spinner=False)
@@ -106,7 +106,7 @@ with st.form("formulaire_recherche"):
     col1, col2 = st.columns([1, 3])
     with col1:
         lancer = st.form_submit_button(
-            "Lancer la recherche",
+            "Rechercher",
             type="primary",
             use_container_width=True,
         )
