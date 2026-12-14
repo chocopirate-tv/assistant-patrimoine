@@ -524,3 +524,60 @@ if CONTACT_EMAIL:
         "Signaler un problème",
         f"mailto:{CONTACT_EMAIL}?subject=Assistant%20Patrimoine%20-%20signalement",
     )
+
+MENTIONS_LEGALES = f"""
+#### Éditeur
+
+**Sébastien Dehors**, entrepreneur individuel — marque **CADAVREX CORPORATION**  
+19 avenue Henri Rochereau, 85110 Chantonnay, France  
+SIREN : 753 216 621  
+Contact : {CONTACT_EMAIL}  
+Directeur de la publication : Sébastien Dehors
+
+#### Hébergeur
+
+L'application est hébergée par **Snowflake Inc.** (service Streamlit Community Cloud),  
+Suite 3A, 106 East Babcock Street, Bozeman, MT 59715, États-Unis.  
+Contact : legal@streamlit.io
+
+#### Sources et licences
+
+- **Wikipédia** : les résumés affichés proviennent de Wikipédia en français et sont
+  diffusés sous licence
+  [Creative Commons Attribution – Partage dans les mêmes conditions (CC BY-SA 4.0)](https://creativecommons.org/licenses/by-sa/4.0/deed.fr).
+  Les auteurs sont les contributeurs de chaque article, dont l'historique est
+  consultable sur Wikipédia. Toute réutilisation de ces textes doit respecter
+  cette licence.
+- **Gallica** (Bibliothèque nationale de France) : métadonnées obtenues par
+  l'API officielle de la BnF, placées sous Licence Ouverte. Les documents
+  restent consultables sur gallica.bnf.fr, selon les conditions d'utilisation
+  de Gallica.
+- **HAL** (CCSD) et **OpenAlex** (OurResearch) : notices et résumés
+  d'articles scientifiques ; chaque article reste la propriété de ses auteurs
+  et de ses éditeurs.
+
+L'Assistant Patrimoine n'est ni affilié à ces organismes ni approuvé par eux.
+
+#### Données personnelles
+
+- L'application ne demande aucun compte et n'enregistre aucune donnée
+  personnelle. Les recherches restent dans la session de ton navigateur.
+- Les mots de ta recherche sont transmis aux services publics interrogés
+  (Wikipédia, Gallica, HAL, OpenAlex) : n'y mets aucune information
+  personnelle.
+- L'hébergeur peut enregistrer des données techniques de connexion (adresse IP,
+  navigateur) : voir la politique de confidentialité de Snowflake.
+- Si tu écris via le bouton « Signaler un problème », ton adresse e-mail et ton
+  message servent uniquement à te répondre.
+- Pour toute question ou demande sur tes données : {CONTACT_EMAIL}.
+  Tu peux aussi saisir la CNIL (cnil.fr).
+
+#### Responsabilité
+
+Cet outil est en version bêta. Les résultats dépendent de sources externes et
+peuvent être incomplets ou erronés. Les textes produits avec l'aide d'une IA
+doivent être relus et vérifiés avant toute publication.
+"""
+
+with st.expander("Mentions légales, sources et données personnelles"):
+    st.markdown(MENTIONS_LEGALES)
