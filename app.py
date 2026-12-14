@@ -204,17 +204,23 @@ if st.session_state.resultats:
             "momentanément indisponibles. Réessaie dans quelques minutes."
         )
 
+    st.caption(
+        "👉 Ton dossier est dans le premier onglet « 🧠 Synthèse & dossier ». "
+        "Les sources trouvées sont dans les onglets suivants "
+        "(sur téléphone, fais glisser les onglets vers la gauche)."
+    )
+
     onglets = st.tabs(
         [
+            "🧠 Synthèse & dossier",
             "📖 Wikipédia",
             "📚 Gallica",
             "🎓 HAL",
             "🌍 OpenAlex",
-            "🧠 Synthèse & dossier",
         ]
     )
 
-    with onglets[0]:
+    with onglets[1]:
         if data["wikipedia"]:
             st.markdown(f"### {data['wikipedia']['premier_titre']}")
             st.write(data["wikipedia"]["resume"])
@@ -236,7 +242,7 @@ if st.session_state.resultats:
                 data["wikipedia_message"] or "Aucun résultat Wikipédia."
             )
 
-    with onglets[1]:
+    with onglets[2]:
         if data["gallica"]:
             for resultat in data["gallica"]:
                 st.markdown(f"#### {resultat['titre']}")
@@ -256,7 +262,7 @@ if st.session_state.resultats:
                 data["gallica_message"] or "Aucun document Gallica."
             )
 
-    with onglets[2]:
+    with onglets[3]:
         if data["hal"]:
             for travail in data["hal"]:
                 st.markdown(f"#### {travail['titre']}")
@@ -281,7 +287,7 @@ if st.session_state.resultats:
                 data["hal_message"] or "Aucun travail académique sur HAL."
             )
 
-    with onglets[3]:
+    with onglets[4]:
         if data["openalex"]:
             for travail in data["openalex"]:
                 titre = (
@@ -327,7 +333,7 @@ if st.session_state.resultats:
                 data["openalex_message"] or "Aucun travail académique."
             )
 
-    with onglets[4]:
+    with onglets[0]:
         st.markdown("### Version gratuite : ton livrable dans ChatGPT ou Claude")
 
         livrable = st.selectbox(
