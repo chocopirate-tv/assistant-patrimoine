@@ -23,7 +23,7 @@ st.set_page_config(
     layout="wide",
 )
 
-VERSION = "0.2.0-bêta"
+VERSION = "0.2.2-bêta"
 CONTACT_EMAIL = "dehorssebastien@outlook.fr"  # Adresse de signalement (bêta).
 
 
